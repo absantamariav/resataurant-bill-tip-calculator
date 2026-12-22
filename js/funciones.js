@@ -27,7 +27,7 @@ const obtenerPlatillos = async () => {
         }
 
         const platillos = await respuesta.json();
-        ui.mostrarPlatillos(platillos, categorias, agregarPlatillo);
+        ui.mostrarPlatillos(platillos, categorias, agregarPlatillo, cliente.pedido);
     } catch (error) {
         console.log(error);
 
@@ -44,11 +44,13 @@ function agregarPlatillo(producto) {
                     ? { ...articulo, cantidad: producto.cantidad }
                     : articulo
             );
+            ui.actualizarResumen(cliente, eliminarPlatillo, calcularSubtotal, calcularPropina)
         } else {
             cliente.pedido = [
                 ...cliente.pedido,
                 { ...producto }
             ];
+            ui.actualizarResumen(cliente, eliminarPlatillo, calcularSubtotal, calcularPropina)
         }
     } else {
         eliminarPlatillo(producto.id);
@@ -57,4 +59,29 @@ function agregarPlatillo(producto) {
 
 function eliminarPlatillo(idProducto) {
     cliente.pedido = cliente.pedido.filter(articulo => articulo.id !== idProducto);
+    cliente.pedido.length
+        ? ui.actualizarResumen(cliente, eliminarPlatillo, calcularSubtotal, calcularPropina)
+        : ui.mensajePedidoVacio();
+}
+
+function calcularSubtotal(articulo) {
+    const { cantidad, precio } = articulo;
+    return `$ ${cantidad * precio}`;
+}
+
+function calcularPropina() {
+    const { pedido } = cliente;
+    let subtotal = 0;
+
+    pedido.forEach(articulo => {
+        subtotal += articulo.cantidad * articulo.precio;
+    });
+
+    // Propina
+    const radioSeleccionado = document.querySelector('[name="propina"]:checked').value;
+
+    const propina = ((subtotal * parseInt(radioSeleccionado)) / 100);
+    const total = propina + subtotal;
+
+    ui.mostrarPropina(subtotal, propina, total);
 }
