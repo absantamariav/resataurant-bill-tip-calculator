@@ -4,10 +4,6 @@ A restaurant order management application built with JavaScript. It allows users
 
 The application uses JSON Server to simulate a REST API and provide menu data through asynchronous HTTP requests.
 
-## Live Demo
-
-[View the project](https://absantamariav.github.io/bill-tip-calculator/)
-
 ## Features
 
 * **Order Management:** Create a restaurant order by specifying the table number and time.
